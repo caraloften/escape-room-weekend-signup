@@ -6,13 +6,24 @@ fetch("https://raw.githubusercontent.com/caraloften/escape-room-weekend-signup/m
   .then(function (r) { return r.text(); })
   .then(function (t) {
     var m = t.match(/<script>([\s\S]*)<\/script>/);
-    if (!m) { document.getElementById("x").textContent = "NO SCRIPT FOUND"; return; }
-    try {
-      new Function(m[1]);
-      document.getElementById("x").textContent = "SYNTAX OK, script length " + m[1].length;
-    } catch (e) {
-      document.getElementById("x").textContent = "SYNTAX ERROR: " + e.message;
+    var el = document.getElementById("x");
+    if (!m) { el.textContent = "NO SCRIPT FOUND"; return; }
+    var lines = m[1].split("\n");
+    var bad = -1;
+    for (var i = 1; i <= lines.length; i++) {
+      try { new Function(lines.slice(0, i).join("\n")); }
+      catch (e) {
+        if (e.message.indexOf("Invalid or unexpected token") !== -1) { bad = i; break; }
+      }
     }
+    if (bad === -1) { el.textContent = "NO INVALID TOKEN FOUND in " + lines.length + " lines"; return; }
+    var line = lines[bad - 1];
+    var codes = [];
+    for (var j = 0; j < line.length; j++) {
+      var c = line.charCodeAt(j);
+      if (c < 32 || c > 126) codes.push(j + ":U+" + ("0000" + c.toString(16)).slice(-4));
+    }
+    el.textContent = "BAD LINE " + bad + " of " + lines.length + " :: " + line + " :: oddchars [" + codes.join(",") + "]";
   })
   .catch(function (e) { document.getElementById("x").textContent = "FETCH FAIL: " + e.message; });
 </script>
