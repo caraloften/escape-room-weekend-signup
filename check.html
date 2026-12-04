@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><title>check</title></head>
+<body><p id="x">testing</p>
+<script>
+fetch("https://raw.githubusercontent.com/caraloften/escape-room-weekend-signup/main/index.html")
+  .then(function (r) { return r.text(); })
+  .then(function (t) {
+    var m = t.match(/<script>([\s\S]*)<\/script>/);
+    if (!m) { document.getElementById("x").textContent = "NO SCRIPT FOUND"; return; }
+    try {
+      new Function(m[1]);
+      document.getElementById("x").textContent = "SYNTAX OK, script length " + m[1].length;
+    } catch (e) {
+      document.getElementById("x").textContent = "SYNTAX ERROR: " + e.message;
+    }
+  })
+  .catch(function (e) { document.getElementById("x").textContent = "FETCH FAIL: " + e.message; });
+</script>
+</body></html>
