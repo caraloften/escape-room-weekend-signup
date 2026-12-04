@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Escape Room Weekend — Claim Your Seat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #f3ead3;
+        --paper-deep: #eadfc2;
+        --card: #fbf5e3;
+        --ink: #1d2422;
+        --ink-soft: #46524c;
+        --teal: #0e4f4a;
+        --teal-deep: #09332f;
+        --teal-soft: #dcebe2;
+        --brass: #9c7414;
+        --gold: #c9a227;
+        --gold-soft: #f3e5b8;
+        --red: #9e2b1e;
+        --red-soft: #f6ddd3;
+        --line: #cdbd8d;
+        --line-soft: #e0d3ab;
+        --shadow: 0 2px 0 rgba(29, 36, 34, 0.08), 0 14px 28px -18px rgba(29, 36, 34, 0.45);
+        --input-bg: #fffdf4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0c1615;
+          --paper-deep: #0a100f;
+          --card: #152422;
+          --ink: #ede3c6;
+          --ink-soft: #a7b5a8;
+          --teal: #57b8a6;
+          --teal-deep: #bfe3d8;
+          --teal-soft: #1d3a34;
+          --brass: #d9a83e;
+          --gold: #d9a83e;
+          --gold-soft: #3a3115;
+          --red: #e08a76;
+          --red-soft: #40231d;
+          --line: #33524a;
+          --line-soft: #243b35;
+          --shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.8);
+          --input-bg: #0e1c1a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        background-image: radial-gradient(var(--line-soft) 1px, transparent 1.1px);
+        background-size: 22px 22px;
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      a { color: var(--teal); }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- Header / briefing ---------- */
+      header.briefing {
+        background: var(--teal-deep);
+        color: #f3ead3;
+        margin: 0 -16px;
+        padding: 34px 20px 30px;
+        border-bottom: 4px solid var(--gold);
+        position: relative;
+        overflow: hidden;
+      }
+      @media (prefers-color-scheme: dark) {
+        header.briefing { background: #0a2a27; color: #ede3c6; }
+      }
+      header.briefing::after {
+        content: "TOP FUN · EYES OPEN · NO SPOILERS";
+        position: absolute; right: 14px; top: 12px;
+        font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.22em;
+        color: rgba(243, 234, 211, 0.45);
+      }
+      .brief-inner { max-width: 1048px; margin: 0 auto; }
+      .classified {
+        display: inline-block;
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600;
+        letter-spacing: 0.28em; text-transform: uppercase;
+        border: 1.5px solid var(--gold); color: var(--gold);
+        padding: 5px 10px 4px; border-radius: 3px; transform: rotate(-1.2deg);
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-family: "Special Elite", "Courier New", monospace;
+        font-weight: 400;
+        font-size: clamp(30px, 6vw, 52px);
+        line-height: 1.08; margin: 0 0 8px; letter-spacing: 0.01em;
+      }
+      .brief-sub {
+        font-family: "IBM Plex Mono", monospace; font-size: 14px; letter-spacing: 0.06em;
+        color: var(--gold); margin: 0 0 16px; text-transform: uppercase;
+      }
+      .brief-text { max-width: 640px; margin: 0 0 20px; font-size: 16.5px; color: #efe6cd; }
+      .brief-text strong { color: #fff; }
+      .countdown {
+        display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px dashed rgba(201, 162, 39, 0.65);
+        border-radius: 6px; padding: 10px 16px;
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .countdown .cd-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(243, 234, 211, 0.75); }
+      .countdown .cd-value { font-size: 22px; font-weight: 600; color: #fff; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+
+      .howto {
+        display: grid; gap: 10px; margin: 22px 0 6px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 720px) { .howto { grid-template-columns: repeat(3, 1fr); } }
+      .howto .step {
+        background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+        padding: 12px 14px; box-shadow: var(--shadow);
+        display: flex; gap: 12px; align-items: flex-start;
+      }
+      .howto .step .n {
+        font-family: "Special Elite", monospace; font-size: 20px; color: var(--brass);
+        border: 1.5px solid var(--brass); border-radius: 50%;
+        width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center;
+      }
+      .howto .step p { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+      .howto .step p strong { color: var(--ink); display: block; font-size: 15px; }
+
+      .roster-status {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-soft);
+        margin: 18px 2px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .roster-status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: 0 0 9px; }
+      .roster-status.ok .dot { background: #4c9a52; }
+      .roster-status.err .dot { background: var(--red); }
+      .roster-status button {
+        font: inherit; background: none; border: 1px solid var(--line); border-radius: 4px;
+        color: var(--teal); cursor: pointer; padding: 2px 10px; min-height: 32px;
+      }
+
+      /* ---------- Day sections ---------- */
+      .day-head {
+        display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+        margin: 38px 0 16px; border-bottom: 2px solid var(--ink); padding-bottom: 8px;
+      }
+      .day-head h2 {
+        font-family: "Special Elite", monospace; font-weight: 400;
+        font-size: clamp(23px, 4.5vw, 32px); margin: 0;
+      }
+      .day-head .day-note { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; }
+
+      .cards { display: grid; gap: 20px; grid-template-columns: 1fr; }
+      @media (min-width: 760px) { .cards { grid-template-columns: 1fr 1fr; } }
+
+      /* ---------- Case file card ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 4px 14px 4px 4px;
+        box-shadow: var(--shadow);
+        padding: 18px 18px 16px;
+        position: relative;
+        display: flex; flex-direction: column;
+      }
+      .card::before {
+        content: ""; position: absolute; top: -9px; left: 26px;
+        width: 92px; height: 18px;
+        background: var(--gold-soft); border: 1px solid var(--line);
+        opacity: 0.85; transform: rotate(-1.6deg); border-radius: 2px;
+      }
+      .card-top {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--ink-soft);
+        border-bottom: 1px dashed var(--line); padding-bottom: 10px; margin-bottom: 12px;
+      }
+      .card-top .time { color: var(--teal); font-weight: 600; white-space: nowrap; }
+      .when-band {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+        background: var(--gold-soft);
+        border: 1.5px solid var(--brass); border-radius: 6px;
+        padding: 9px 13px; margin: -4px 0 14px;
+      }
+      .when-band .when-date {
+        font-family: "Special Elite", monospace; font-size: 21px; line-height: 1.2;
+        letter-spacing: 0.02em; color: var(--ink);
+      }
+      .when-band .when-time {
+        font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 700;
+        letter-spacing: 0.03em; color: var(--teal); white-space: nowrap;
+      }
+      .card h3 {
+        font-family: "Special Elite", monospace; font-weight: 400;
+        font-size: 24px; line-height: 1.15; margin: 0 0 6px;
+      }
+      .venue { font-weight: 600; font-size: 15.5px; margin: 0; }
+      .address { color: var(--ink-soft); font-size: 14px; margin: 0 0 4px; }
+      .address a { font-size: 13px; white-space: nowrap; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; padding: 0; list-style: none; }
+      .chips li {
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 500;
+        border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+        background: var(--paper); color: var(--ink-soft);
+      }
+      .chips li.diff-hard { border-color: var(--red); color: var(--red); }
+      .chips li.warn { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+      .note {
+        font-size: 14px; background: var(--gold-soft); border: 1px dashed var(--brass);
+        border-radius: 4px; padding: 8px 11px; margin: 10px 0 2px; color: var(--ink);
+      }
+      .note .note-label { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); display: block; margin-bottom: 2px; }
+      .morty { margin: 10px 0 0; font-size: 14px; }
+      .morty a { font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+      .stamp {
+        position: absolute; top: 118px; right: 12px;
+        font-family: "Special Elite", monospace; font-size: 17px; letter-spacing: 0.08em;
+        color: var(--red); border: 2.5px solid var(--red); border-radius: 4px;
+        padding: 3px 10px 1px; transform: rotate(7deg);
+        background: color-mix(in srgb, var(--card) 82%, transparent);
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .stamp { animation: stamp-in 0.25s ease-out; }
+        @keyframes stamp-in { from { transform: rotate(7deg) scale(1.5); opacity: 0; } to { transform: rotate(7deg) scale(1); opacity: 1; } }
+      }
+
+      /* seats */
+      .seats { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+      .seats-label {
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600;
+        letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 10px;
+        display: flex; justify-content: space-between; gap: 8px;
+      }
+      .seats-label .count { color: var(--teal); }
+      .seat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; list-style: none; margin: 0; padding: 0; }
+      .seat {
+        display: flex; align-items: center; gap: 9px;
+        border: 1px solid var(--line-soft); border-radius: 6px; padding: 8px 10px;
+        min-height: 52px; background: var(--paper);
+      }
+      .seat svg { flex: 0 0 20px; }
+      .seat .who { font-size: 14.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+      .seat .role { display: block; font-size: 11px; font-weight: 500; color: var(--ink-soft); font-family: "IBM Plex Mono", monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+      .seat.open { border-style: dashed; background: transparent; }
+      .seat.open .who { color: var(--ink-soft); font-weight: 500; font-style: italic; }
+      .seat.pending { border-color: var(--brass); }
+      .seat .leave-btn {
+        margin-left: auto; flex: 0 0 auto;
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+        background: none; border: 1px solid var(--line); border-radius: 4px;
+        color: var(--red); cursor: pointer; padding: 4px 8px; min-height: 32px;
+      }
+      .seat .leave-btn:hover { border-color: var(--red); }
+      .seat .leave-confirm { margin-left: auto; flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+      .seat .leave-confirm span { font-size: 12px; color: var(--red); font-weight: 600; }
+      .seat .leave-confirm button {
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; cursor: pointer;
+        border-radius: 4px; padding: 4px 8px; min-height: 32px;
+      }
+      .seat .leave-confirm .yes { background: var(--red); color: #fff; border: 1px solid var(--red); }
+      .seat .leave-confirm .no { background: none; border: 1px solid var(--line); color: var(--ink-soft); }
+      .extras { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
+
+      /* claim form */
+      .claim { margin-top: 14px; }
+      .claim-row { display: flex; gap: 8px; }
+      .claim input {
+        flex: 1 1 auto; min-width: 0;
+        font: inherit; font-size: 16px;
+        background: var(--input-bg); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 6px; padding: 8px 12px; min-height: 44px;
+      }
+      .claim input:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+      .claim button {
+        flex: 0 0 auto; cursor: pointer;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 14px; letter-spacing: 0.04em;
+        background: var(--teal); color: #f7f2df; border: 1.5px solid var(--teal-deep);
+        border-radius: 6px; padding: 8px 16px; min-height: 44px;
+      }
+      .claim button:hover { background: var(--teal-deep); }
+      .claim button:disabled { opacity: 0.55; cursor: wait; }
+      .claim .hint { font-size: 12.5px; color: var(--ink-soft); margin: 6px 0 0; }
+      .card-msg { font-size: 14px; margin: 10px 0 0; display: none; }
+      .card-msg.show { display: block; }
+      .card-msg.ok { color: var(--teal); font-weight: 600; }
+      .card-msg.warn { color: var(--red); }
+      .card-msg a { font-weight: 600; }
+      .full-note {
+        margin-top: 14px; font-size: 14.5px; color: var(--ink-soft);
+        border-top: 1px dashed var(--line); padding-top: 12px;
+      }
+
+      footer {
+        margin-top: 48px; border-top: 2px solid var(--ink); padding-top: 16px;
+        font-size: 13.5px; color: var(--ink-soft);
+        display: flex; flex-wrap: wrap; gap: 6px 22px;
+      }
+      footer .sig { font-family: "Special Elite", monospace; color: var(--ink); font-size: 15px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="briefing">
+        <div class="brief-inner">
+          <span class="classified">Mission Briefing</span>
+          <h1>Operation: Escape Weekend</h1>
+          <p class="brief-sub">Fri Dec 11 – Sat Dec 12, 2026 · Orange County, CA</p>
+          <p class="brief-text">
+            Agents <strong>Cara &amp; Gabe</strong> have booked <strong>nine escape rooms</strong> across two days —
+            and every room has <strong>2 open seats</strong> for friends. Pick a case file below, type your name,
+            and claim a seat. Changed your mind? Leave the room and the seat opens back up.
+            Heads up: <strong>names are visible to anyone with this link</strong> — that's how we'll know who's in which room.
+          </p>
+          <div class="countdown" role="timer" aria-label="Countdown to the first room">
+            <span class="cd-label" id="cd-label">First room unlocks in</span>
+            <span class="cd-value" id="cd-value">—</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="howto" aria-label="How claiming works">
+        <div class="step"><span class="n">1</span><p><strong>Pick a room</strong>Each room seats 4: Cara &amp; Gabe plus 2 friends. The locks below show who's in.</p></div>
+        <div class="step"><span class="n">2</span><p><strong>Claim with your name</strong>No account, no email — just your name on the case file so we know it's you.</p></div>
+        <div class="step"><span class="n">3</span><p><strong>Plans change? Leave</strong>Tap “Leave” next to your name and the seat reopens for someone else.</p></div>
+      </div>
+
+      <p class="roster-status" id="roster-status" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="roster-status-text">Opening the case files…</span>
+        <button type="button" id="refresh-btn">Refresh roster</button>
+      </p>
+
+      <main id="days"></main>
+
+      <footer>
+        <span class="sig">— Cara &amp; Gabe</span>
+        <span>Roster refreshes on its own about once a minute.</span>
+        <span>Claim form not cooperating? Use the <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7SBNqdAXxrNN5QBlu2EMFBdndSernHR6vSI7wFLXwqvauyw/viewform" target="_blank" rel="noopener">claim form</a> or the <a href="https://docs.google.com/forms/d/e/1FAIpQLSfzvglNCs256MkCygcX0aelirPBQIULxlJh-ysvZi9SF-Uyyw/viewform" target="_blank" rel="noopener">leave form</a> directly.</span>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------------- Data ---------------- */
+      var SHEET_ID = "1QVyFXzp0ndyYNr2T4ml-YY7xttmoRSvAzeovp42wENw";
+      var CLAIM_POST = "https://docs.google.com/forms/d/e/1FAIpQLSd7SBNqdAXxrNN5QBlu2EMFBdndSernHR6vSI7wFLXwqvauyw/formResponse";
+      var CLAIM_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSd7SBNqdAXxrNN5QBlu2EMFBdndSernHR6vSI7wFLXwqvauyw/viewform";
+      var LEAVE_POST = "https://docs.google.com/forms/d/e/1FAIpQLSfzvglNCs256MkCygcX0aelirPBQIULxlJh-ysvZi9SF-Uyyw/formResponse";
+      var LEAVE_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfzvglNCs256MkCygcX0aelirPBQIULxlJh-ysvZi9SF-Uyyw/viewform";
+      var CLAIM_NAME_ENTRY = "entry.442572826";
+      var CLAIM_ROOM_ENTRY = "entry.696868874";
+      var LEAVE_NAME_ENTRY = "entry.1099264410";
+      var LEAVE_ROOM_ENTRY = "entry.1842469407";
+      var CONFIRM_WINDOW_MS = 2 * 60 * 1000;
+
+      var SURF_CITY = "21058 Pacific Coast Hwy Ste M210, Huntington Beach, CA 92648";
+
+      var ROOMS = [
+        {
+          key: "tipsy-tailor", n: 1, day: "fri",
+          game: "The Tipsy Tailor",
+          venue: "Intrepid Escape Rooms",
+          address: "1622 Edinger Ave Ste C, Tustin, CA 92780",
+          timeLabel: "12:20 – 1:20 PM",
+          chips: ["60 min", "Hard"],
+          morty: "https://morty.app/attraction/9931/the-tipsy-tailor",
+          formRoom: "Fri Dec 11, 12:20 PM - The Tipsy Tailor",
+          note: ""
+        },
+        {
+          key: "specter-inspectors", n: 2, day: "fri",
+          game: "Specter Inspectors",
+          venue: "Surf City Escapes",
+          address: SURF_CITY,
+          timeLabel: "3:45 – 4:45 PM",
+          chips: ["60 min", "Hard"],
+          morty: "https://morty.app/attraction/64376/specter-inspectors",
+          formRoom: "Fri Dec 11, 3:45 PM - Specter Inspectors",
+          note: "2nd floor of Pacific City, near the Pasea Hotel. Parking garage — validation covers up to 2 hours."
+        },
+        {
+          key: "sherlock", n: 3, day: "fri",
+          game: "Sherlock Mystery",
+          venue: "Surf City Escapes",
+          address: SURF_CITY,
+          timeLabel: "5:00 – 6:00 PM",
+          chips: ["60 min"],
+          morty: "https://morty.app/attraction/64375/sherlock-mystery",
+          formRoom: "Fri Dec 11, 5:00 PM - Sherlock",
+          note: ""
+        },
+        {
+          key: "winery", n: 4, day: "fri",
+          game: "The Winery Infiltration",
+          venue: "Surf City Escapes",
+          address: SURF_CITY,
+          timeLabel: "7:00 – 8:00 PM",
+          chips: ["60 min", "Medium"],
+          morty: "https://morty.app/attraction/64374/the-winery-infiltration",
+          formRoom: "Fri Dec 11, 7:00 PM - The Winery Infiltration",
+          note: ""
+        },
+        {
+          key: "surfs-up", n: 5, day: "fri",
+          game: "Surf's Up",
+          venue: "Surf City Escapes",
+          address: SURF_CITY,
+          timeLabel: "8:15 – 9:15 PM",
+          chips: ["60 min", "Family-friendly"],
+          morty: "https://morty.app/location/surf-city-escapes/huntington-beach",
+          formRoom: "Fri Dec 11, 8:15 PM - Surf's Up",
+          note: ""
+        },
+        {
+          key: "dragon-wand", n: 6, day: "sat",
+          game: "Irvine School of Wizardry and the Dragon Wand",
+          venue: "Hidden Donkey Escape Rooms",
+          address: "17925 Sky Park Cir Ste B, Irvine, CA 92614",
+          timeLabel: "10:20 – 11:20 AM",
+          chips: ["60 min", "Medium"],
+          morty: "https://morty.app/attraction/117/irvine-school-of-wizardry-and-the-dragon-wand",
+          formRoom: "Sat Dec 12, 10:20 AM - Dragon Wand",
+          note: "Arrive 15 minutes early. Ages 8+ only."
+        },
+        {
+          key: "edeline", n: 7, day: "sat",
+          game: "Edeline",
+          venue: "Cloud Escape",
+          address: "5765 E La Palma Ave, Anaheim, CA 92807",
+          timeLabel: "12:00 – ~1:20 PM",
+          chips: ["80 min", "Medium", "Scary"],
+          morty: "https://morty.app/attraction/50230/edeline",
+          formRoom: "Sat Dec 12, 12:00 PM - Edeline",
+          note: "This one's scary: darkness and flashing lights. Ages 14+ recommended."
+        },
+        {
+          key: "vendetta", n: 8, day: "sat",
+          game: "Vendetta 15",
+          venue: "Exodus Escape Room Anaheim Hills",
+          address: "5642 E La Palma Ave #202, Anaheim, CA 92807",
+          timeLabel: "2:30 – 3:30 PM",
+          chips: ["60 min", "Medium"],
+          morty: "https://morty.app/attraction/46694/vendetta-15",
+          formRoom: "Sat Dec 12, 2:30 PM - Vendetta 15",
+          note: "The venue needs a minimum of 4 players — this room only runs if both open seats fill. Bring a friend!"
+        },
+        {
+          key: "bayou", n: 9, day: "sat",
+          game: "Midnight on the Bayou",
+          venue: "Red Lantern Escape Rooms",
+          address: "471 W Lambert Rd Unit 108, Brea, CA 92821",
+          timeLabel: "4:00 – 5:00 PM",
+          chips: ["60 min", "Hard", "Family-friendly"],
+          morty: "https://morty.app/attraction/13/midnight-on-the-bayou",
+          formRoom: "Sat Dec 12, 4:00 PM - Midnight on the Bayou",
+          note: "Arrive 15 minutes early — games start promptly."
+        }
+      ];
+
+      var DAYS = [
+        { key: "fri", title: "Friday, December 11", note: "Five rooms · Tustin & Huntington Beach" },
+        { key: "sat", title: "Saturday, December 12", note: "Four rooms · Irvine, Anaheim & Brea" }
+      ];
+
+      /* ---------------- State ---------------- */
+      var state = {
+        loaded: false,
+        loadError: false,
+        lastUpdated: null,
+        rawClaims: [],        // [{name, room}] in sheet order
+        rawLeaves: [],        // [{name, room}]
+        joiners: {},          // roomKey -> [names] after claims - leaves (unlimited)
+        pendingClaims: [],    // {roomKey, name, deadline, failed}
+        pendingLeaves: [],    // {roomKey, name, deadline, failed}
+        confirmLeaveFor: null // "roomKey|name" currently asking confirmation
+      };
+      var myName = "";
+      var pollTimer = null;
+
+      /* ---------------- Helpers ---------------- */
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function normName(n) { return String(n || "").trim().toLowerCase(); }
+      function samePerson(a, b) { return normName(a) === normName(b) && normName(a) !== ""; }
+      function roomByKey(key) {
+        for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].key === key) return ROOMS[i];
+        return null;
+      }
+      function roomByFormRoom(formRoom) {
+        var t = String(formRoom || "").trim();
+        for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].formRoom === t) return ROOMS[i];
+        return null;
+      }
+      function lockSVG(filled) {
+        if (filled) {
+          return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2" fill="#c9a227" stroke="#7a5c0e" stroke-width="1.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#7a5c0e" stroke-width="2" fill="none"/><circle cx="12" cy="14.6" r="1.8" fill="#5c430a"/><rect x="11.2" y="15.4" width="1.6" height="2.6" rx="0.8" fill="#5c430a"/></svg>';
+        }
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3.5 2.5" opacity="0.75"/><path d="M8 10V7a4 4 0 0 1 7.8-1.3" stroke="currentColor" stroke-width="2" fill="none" opacity="0.75"/><circle cx="12" cy="14.6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.75"/></svg>';
+      }
+
+      /* ---------------- Sheet loading (gviz JSONP) ---------------- */
+      var sheetWaiter = null;
+      window.google = {
+        visualization: {
+          Query: {
+            setResponse: function (resp) {
+              if (sheetWaiter) {
+                var w = sheetWaiter; sheetWaiter = null;
+                clearTimeout(w.timer);
+                if (w.script.parentNode) w.script.parentNode.removeChild(w.script);
+                if (resp && resp.status === "error") w.reject(new Error("sheet error"));
+                else w.resolve(resp);
+              }
+            }
+          }
+        }
+      };
+
+      function loadSheet(sheetName) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          var timer = setTimeout(function () {
+            if (sheetWaiter && sheetWaiter.script === script) {
+              sheetWaiter = null;
+              if (script.parentNode) script.parentNode.removeChild(script);
+              reject(new Error("timeout"));
+            }
+          }, 15000);
+          sheetWaiter = { resolve: resolve, reject: reject, timer: timer, script: script };
+          script.onerror = function () {
+            if (sheetWaiter && sheetWaiter.script === script) {
+              sheetWaiter = null; clearTimeout(timer);
+              reject(new Error("load failed"));
+            }
+          };
+          script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+            "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(sheetName) +
+            "&_=" + Date.now();
+          document.head.appendChild(script);
+        });
+      }
+
+      function parseRows(resp) {
+        var out = [];
+        if (!resp || !resp.table || !resp.table.rows) return out;
+        resp.table.rows.forEach(function (row, idx) {
+          if (!row || !row.c) return;
+          function cell(i) {
+            var c = row.c[i];
+            if (!c || c.v == null) return "";
+            return String(c.v).trim();
+          }
+          var name = cell(1), room = cell(2);
+          // Skip the header row the form writes as its first row.
+          if (idx === 0 && (cell(0).toLowerCase() === "timestamp" || name.toLowerCase() === "your name")) return;
+          if (!name || !room) return;
+          out.push({ name: name, room: room });
+        });
+        return out;
+      }
+
+      function computeJoiners(claims, leaves) {
+        var pool = leaves.slice();
+        var remaining = [];
+        claims.forEach(function (c) {
+          var hit = -1;
+          for (var i = 0; i < pool.length; i++) {
+            if (pool[i].room === c.room && samePerson(pool[i].name, c.name)) { hit = i; break; }
+          }
+          if (hit >= 0) pool.splice(hit, 1); else remaining.push(c);
+        });
+        var byRoom = {};
+        ROOMS.forEach(function (r) { byRoom[r.key] = []; });
+        remaining.forEach(function (c) {
+          var room = roomByFormRoom(c.room);
+          if (room) byRoom[room.key].push(c.name);
+        });
+        return byRoom;
+      }
+
+      function refreshRoster() {
+        return loadSheet("Claims").then(function (claimsResp) {
+          return loadSheet("Leaves").then(function (leavesResp) {
+            return { claims: parseRows(claimsResp), leaves: parseRows(leavesResp) };
+          });
+        }).then(function (data) {
+          state.rawClaims = data.claims;
+          state.rawLeaves = data.leaves;
+          state.joiners = computeJoiners(data.claims, data.leaves);
+          state.loaded = true;
+          state.loadError = false;
+          state.lastUpdated = new Date();
+          reconcilePending();
+          render();
+        }).catch(function () {
+          state.loadError = true;
+          reconcilePending();
+          render();
+        });
+      }
+
+      /* ---------------- Pending (optimistic) entries ---------------- */
+      function reconcilePending() {
+        var now = Date.now();
+        state.pendingClaims = state.pendingClaims.filter(function (p) {
+          var list = state.joiners[p.roomKey] || [];
+          var found = list.some(function (n) { return samePerson(n, p.name); });
+          if (found) return false;                       // confirmed in the sheet
+          if (now > p.deadline) p.failed = true;         // never showed up
+          return true;
+        });
+        state.pendingLeaves = state.pendingLeaves.filter(function (p) {
+          var confirmed = state.rawLeaves.some(function (l) {
+            var room = roomByFormRoom(l.room);
+            return room && room.key === p.roomKey && samePerson(l.name, p.name);
+          });
+          if (confirmed) return false;
+          if (now > p.deadline) p.failed = true;
+          return true;
+        });
+        var anyPending = state.pendingClaims.some(function (p) { return !p.failed; }) ||
+                         state.pendingLeaves.some(function (p) { return !p.failed; });
+        if (anyPending && !pollTimer) {
+          pollTimer = setInterval(function () {
+            refreshRoster().then(function () {
+              var still = state.pendingClaims.some(function (p) { return !p.failed; }) ||
+                          state.pendingLeaves.some(function (p) { return !p.failed; });
+              if (!still && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+            });
+          }, 10000);
+        }
+        if (!anyPending && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+
+      function displayedJoiners(roomKey) {
+        var names = (state.joiners[roomKey] || []).slice();
+        // Optimistically hide names with a pending leave.
+        state.pendingLeaves.forEach(function (p) {
+          if (p.roomKey !== roomKey) return;
+          for (var i = 0; i < names.length; i++) {
+            if (samePerson(names[i], p.name)) { names.splice(i, 1); break; }
+          }
+        });
+        var pendingHere = state.pendingClaims.filter(function (p) { return p.roomKey === roomKey; });
+        return { seated: names.slice(0, 2), extras: names.slice(2), pending: pendingHere };
+      }
+
+      /* ---------------- Posting ---------------- */
+      function postForm(url, nameEntry, roomEntry, name, roomValue) {
+        var body = new URLSearchParams();
+        body.append(nameEntry, name);
+        body.append(roomEntry, roomValue);
+        return fetch(url, { method: "POST", mode: "no-cors", body: body }).catch(function () { /* opaque either way */ });
+      }
+
+      function claimSeat(roomKey, inputEl, msgEl, btnEl) {
+        var room = roomByKey(roomKey);
+        var name = inputEl.value.trim();
+        if (!name) {
+          showMsg(msgEl, "warn", "Type your name first — that's what goes on the case file.");
+          inputEl.focus();
+          return;
+        }
+        var view = displayedJoiners(roomKey);
+        var all = view.seated.concat(view.extras).concat(view.pending.map(function (p) { return p.name; }));
+        if (all.some(function (n) { return samePerson(n, name); })) {
+          showMsg(msgEl, "warn", "“" + esc(name) + "” is already on this case file. One seat per agent per room!");
+          return;
+        }
+        if (view.seated.length + view.pending.length >= 2) {
+          showMsg(msgEl, "warn", "This room just filled up — pick another case file.");
+          return;
+        }
+        myName = name;
+        btnEl.disabled = true;
+        state.pendingClaims.push({ roomKey: roomKey, name: name, deadline: Date.now() + CONFIRM_WINDOW_MS, failed: false });
+        render();
+        postForm(CLAIM_POST, CLAIM_NAME_ENTRY, CLAIM_ROOM_ENTRY, name, room.formRoom).then(function () {
+          reconcilePending();
+          refreshRoster();
+        });
+        showMsgFor(roomKey, "ok", "Seat claimed for " + name + "! Confirming with headquarters…”);
+      }
+
+      function leaveSeat(roomKey, name) {
+        var room = roomByKey(roomKey);
+        state.confirmLeaveFor = null;
+        state.pendingLeaves.push({ roomKey: roomKey, name: name, deadline: Date.now() + CONFIRM_WINDOW_MS, failed: false });
+        render();
+        postForm(LEAVE_POST, LEAVE_NAME_ENTRY, LEAVE_ROOM_ENTRY, name, room.formRoom).then(function () {
+          reconcilePending();
+          refreshRoster();
+        });
+        showMsgFor(roomKey, "ok", name + " has left the room — the seat is open again. Confirming with headquarters…”);
+      }
+
+      /* ---------------- Rendering ---------------- */
+      var daysEl = document.getElementById("days");
+      var cardMsgs = {};   // roomKey -> {cls, html}
+      var cardInputs = {}; // roomKey -> current input value (survives re-render)
+
+      function showMsg(el, cls, html) {
+        if (!el) return;
+        el.className = "card-msg show " + cls;
+        el.innerHTML = html;
+      }
+      function showMsgFor(roomKey, cls, html) {
+        cardMsgs[roomKey] = { cls: cls, html: html };
+        var el = document.getElementById("msg-" + roomKey);
+        if (el) showMsg(el, cls, html);
+      }
+
+      function chipClass(chip) {
+        if (chip === "Hard") return "diff-hard";
+        if (chip === "Scary") return "warn";
+        return "";
+      }
+
+      function seatHTML(room, view) {
+        var items = "";
+        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Cara<span class="role">Host · Seat 1 of 4</span></span></li>';
+        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Gabe<span class="role">Host · Seat 2 of 4</span></span></li>';
+        view.seated.forEach(function (name, i) {
+          var confirmKey = room.key + "|" + name;
+          var right;
+          if (state.confirmLeaveFor === confirmKey) {
+            right = '<span class="leave-confirm"><span>Leave?</span>' +
+              '<button type="button" class="yes" data-leave-yes="' + esc(room.key) + '" data-name="' + esc(name) + '">Yes</button>' +
+              '<button type="button" class="no" data-leave-no="1">Stay</button></span>';
+          } else {
+            right = '<button type="button" class="leave-btn" data-leave="' + esc(room.key) + '" data-name="' + esc(name) + '" aria-label="Leave this room (' + esc(name) + ')">Leave</button>';
+          }
+          items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">' + esc(name) +
+            '<span class="role">Agent · Seat ' + (i + 3) + ' of 4</span></span>' + right + '</li>';
+        });
+        view.pending.forEach(function (p) {
+          if (view.seated.some(function (n) { return samePerson(n, p.name); })) return;
+          if (view.seated.length + view.pending.indexOf(p) >= 2 && view.seated.length >= 2) return;
+          items += '<li class="seat pending"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">' + esc(p.name) +
+            '<span class="role">' + (p.failed ? "Not confirmed" : "Claiming…") + '</span></span></li>';
+        });
+        var filledCount = 2 + view.seated.length +
+          view.pending.filter(function (p) { return !view.seated.some(function (n) { return samePerson(n, p.name); }); }).length;
+        for (var i = filledCount; i < 4; i++) {
+          items += '<li class="seat open"><span style="color:var(--ink-soft)">' + lockSVG(false) + '</span><span class="who">Open seat<span class="role">Seat ' + (i + 1) + ' of 4</span></span></li>';
+        }
+        return items;
+      }
+
+      function cardHTML(room) {
+        var view = displayedJoiners(room.key);
+        var openSeats = Math.max(0, 2 - view.seated.length - view.pending.length);
+        var isFull = openSeats === 0;
+        var chips = room.chips.map(function (c) {
+          return '<li class="' + chipClass(c) + '">' + esc(c) + "</li>";
+        }).join("");
+        var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" +
+          encodeURIComponent(room.venue + ", " + room.address);
+
+        var html = "";
+        html += '<article class="card" id="card-' + room.key + '">';
+        html += '<div class="card-top"><span>Case File Nº ' + String(room.n).padStart(2, "0") + '</span><span class="time">' +
+          (room.day === "fri" ? "Fri Dec 11" : "Sat Dec 12") + "</span></div>";
+        html += '<p class="when-band"><span class="when-date">' +
+          (room.day === "fri" ? "Friday, December 11" : "Saturday, December 12") +
+          '</span><span class="when-time">' + esc(room.timeLabel) + "</span></p>";
+        if (isFull && state.loaded) html += '<div class="stamp" aria-hidden="true">Full</div>';
+        html += "<h3>" + esc(room.game) + "</h3>";
+        html += '<p class="venue">' + esc(room.venue) + "</p>";
+        html += '<p class="address">' + esc(room.address) + ' · <a href="' + mapsUrl + '" target="_blank" rel="noopener">Map</a></p>';
+        html += '<ul class="chips">' + chips + "</ul>";
+        if (room.note) html += '<p class="note"><span class="note-label">Field notes</span>' + esc(room.note) + "</p>";
+        html += '<p class="morty"><a href="' + room.morty + '" target="_blank" rel="noopener">View this room on Morty ↗</a></p>';
+
+        html += '<div class="seats"><p class="seats-label"><span>The crew</span><span class="count">' +
+          (state.loaded ? (isFull ? "Room full" : openSeats + (openSeats === 1 ? " seat" : " seats") + " open") : "Loading…") +
+          "</span></p>";
+        html += '<ul class="seat-grid">' + seatHTML(room, view) + "</ul>";
+        if (view.extras.length) {
+          html += '<p class="extras">Also claimed: ' + view.extras.map(esc).join(", ") +
+            " — the room seats 4, so Cara will confirm who's in.</p>";
+        }
+        html += "</div>";
+
+        // Pending-leave failures surface a fallback link.
+        var failedLeave = state.pendingLeaves.filter(function (p) { return p.roomKey === room.key && p.failed; })[0];
+        var failedClaim = view.pending.filter(function (p) { return p.failed; })[0];
+
+        if (!state.loaded && !state.loadError) {
+          html += '<p class="full-note">Checking the roster — the claim form unlocks in a moment…</p>';
+        } else if (isFull) {
+          html += '<p class="full-note">This case is closed — both open seats are taken. If a seat frees up, it will reopen here.</p>';
+        } else {
+          var val = cardInputs[room.key] != null ? cardInputs[room.key] : myName;
+          html += '<form class="claim" data-claim="' + room.key + '">' +
+            '<label class="sr-only" for="name-' + room.key + '">Your name for ' + esc(room.game) + "</label>" +
+            '<div class="claim-row">' +
+            '<input id="name-' + room.key + '" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Your name" value="' + esc(val) + '" />' +
+            '<button type="submit">Claim seat</button></div>' +
+            '<p class="hint">Your name appears on this page for anyone with the link.</p></form>';
+        }
+        html += '<p class="card-msg" id="msg-' + room.key + '" role="status" aria-live="polite"></p>';
+        if (failedClaim) {
+          html += '<p class="card-msg show warn">We couldn\'t confirm ' + esc(failedClaim.name) +
+            '\'s seat in the roster. To be safe, claim it on the <a href="' + CLAIM_FORM +
+            '" target="_blank" rel="noopener">claim form</a> instead.</p>';
+        }
+        if (failedLeave) {
+          html += '<p class="card-msg show warn">We couldn\'t confirm the leave for ' + esc(failedLeave.name) +
+            '. Use the <a href="' + LEAVE_FORM + '" target="_blank" rel="noopener">leave form</a> to make sure the seat opens up.</p>';
+        }
+        html += "</article>";
+        return html;
+      }
+
+      function render() {
+        // Preserve typed names across re-renders.
+        ROOMS.forEach(function (r) {
+          var el = document.getElementById("name-" + r.key);
+          if (el) cardInputs[r.key] = el.value;
+        });
+        var activeId = document.activeElement && document.activeElement.id;
+        var html = "";
+        DAYS.forEach(function (d) {
+          html += '<section aria-label="' + esc(d.title) + '"><div class="day-head"><h2>' + esc(d.title) +
+            '</h2><span class="day-note">' + esc(d.note) + '</span></div><div class="cards">';
+          ROOMS.filter(function (r) { return r.day === d.key; }).forEach(function (r) { html += cardHTML(r); });
+          html += "</div></section>";
+        });
+        daysEl.innerHTML = html;
+        // Restore messages.
+        Object.keys(cardMsgs).forEach(function (k) {
+          var el = document.getElementById("msg-" + k);
+          if (el) showMsg(el, cardMsgs[k].cls, cardMsgs[k].html);
+        });
+        // Restore focus to the input the user was typing in.
+        if (activeId && activeId.indexOf("name-") === 0) {
+          var back = document.getElementById(activeId);
+          if (back) { back.focus(); back.setSelectionRange(back.value.length, back.value.length); }
+        }
+        // Roster status line.
+        var statusEl = document.getElementById("roster-status");
+        var statusText = document.getElementById("roster-status-text");
+        statusEl.className = "roster-status" + (state.loaded ? " ok" : state.loadError ? " err" : "");
+        if (state.loaded && state.lastUpdated) {
+          statusText.textContent = "Roster updated " + state.lastUpdated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " · refreshes automatically";
+        } else if (state.loadError) {
+          statusText.textContent = "Couldn't reach the roster just now — seats shown may be out of date. It will keep retrying.";
+        } else {
+          statusText.textContent = "Opening the case files…";
+        }
+      }
+
+      /* ---------------- Events (delegated) ---------------- */
+      daysEl.addEventListener("submit", function (e) {
+        var form = e.target.closest("form[data-claim]");
+        if (!form) return;
+        e.preventDefault();
+        var key = form.getAttribute("data-claim");
+        claimSeat(key, form.querySelector("input"), document.getElementById("msg-" + key), form.querySelector("button"));
+      });
+      daysEl.addEventListener("input", function (e) {
+        if (e.target && e.target.id && e.target.id.indexOf("name-") === 0) {
+          cardInputs[e.target.id.slice(5)] = e.target.value;
+        }
+      });
+      daysEl.addEventListener("click", function (e) {
+        var leaveBtn = e.target.closest("[data-leave]");
+        if (leaveBtn) {
+          state.confirmLeaveFor = leaveBtn.getAttribute("data-leave") + "|" + leaveBtn.getAttribute("data-name");
+          render();
+          return;
+        }
+        var noBtn = e.target.closest("[data-leave-no]");
+        if (noBtn) { state.confirmLeaveFor = null; render(); return; }
+        var yesBtn = e.target.closest("[data-leave-yes]");
+        if (yesBtn) {
+          leaveSeat(yesBtn.getAttribute("data-leave-yes"), yesBtn.getAttribute("data-name"));
+        }
+      });
+      document.getElementById("refresh-btn").addEventListener("click", function () { refreshRoster(); });
+
+      /* ---------------- Countdown ---------------- */
+      var target = new Date("2026-12-11T12:20:00-08:00").getTime();
+      var weekendEnd = new Date("2026-12-12T17:00:00-08:00").getTime();
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function tickCountdown() {
+        var now = Date.now();
+        var label = document.getElementById("cd-label");
+        var value = document.getElementById("cd-value");
+        if (now >= weekendEnd) {
+          label.textContent = "Mission status";
+          value.textContent = "Complete — thanks for playing!";
+          return;
+        }
+        if (now >= target) {
+          label.textContent = "Mission status";
+          value.textContent = "Underway — good luck in there!";
+          return;
+        }
+        var diff = Math.floor((target - now) / 1000);
+        var d = Math.floor(diff / 86400);
+        var h = Math.floor((diff % 86400) / 3600);
+        var m = Math.floor((diff % 3600) / 60);
+        var s = diff % 60;
+        value.textContent = (d > 0 ? d + (d === 1 ? " day " : " days ") : "") + pad(h) + ":" + pad(m) + ":" + pad(s);
+      }
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+
+      /* ---------------- Go ---------------- */
+      render();
+      refreshRoster();
+      setInterval(refreshRoster, 60000);
+    </script>
+  </body>
+</html>
