@@ -322,7 +322,7 @@
           <p class="brief-sub">Fri Dec 11 – Sat Dec 12, 2026 · Orange County, CA</p>
           <p class="brief-text">
             Agents <strong>Cara &amp; Gabe</strong> have booked <strong>nine escape rooms</strong> across two days —
-            and every room has <strong>2 open seats</strong> for friends. Pick a case file below, type your name,
+            and every room has <strong>3 open seats</strong> for friends. Pick a case file below, type your name,
             and claim a seat. Changed your mind? Leave the room and the seat opens back up.
             Heads up: <strong>names are visible to anyone with this link</strong> — that's how we'll know who's in which room.
           </p>
@@ -335,7 +335,7 @@
       </header>
 
       <div class="howto" aria-label="How claiming works">
-        <div class="step"><span class="n">1</span><p><strong>Pick a room</strong>Each room seats 4: Cara &amp; Gabe plus 2 friends. The locks below show who's in.</p></div>
+        <div class="step"><span class="n">1</span><p><strong>Pick a room</strong>Each room seats 5: Cara &amp; Gabe plus 3 friends. The locks below show who's in.</p></div>
         <div class="step"><span class="n">2</span><p><strong>Claim with your name</strong>No account, no email — just your name on the case file so we know it's you.</p></div>
         <div class="step"><span class="n">3</span><p><strong>Plans change? Leave</strong>Tap “Leave” next to your name and the seat reopens for someone else.</p></div>
       </div>
@@ -459,7 +459,7 @@
           chips: ["60 min", "Medium"],
           morty: "https://morty.app/attraction/46694/vendetta-15",
           formRoom: "Sat Dec 12, 2:30 PM - Vendetta 15",
-          note: "The venue needs a minimum of 4 players — this room only runs if both open seats fill. Bring a friend!"
+          note: "The venue needs a minimum of 4 players — this room needs at least 2 of the 3 open seats to fill. Bring a friend!"
         },
         {
           key: "bayou", n: 9, day: "sat",
@@ -662,7 +662,7 @@
           }
         });
         var pendingHere = state.pendingClaims.filter(function (p) { return p.roomKey === roomKey; });
-        return { seated: names.slice(0, 2), extras: names.slice(2), pending: pendingHere };
+        return { seated: names.slice(0, 3), extras: names.slice(3), pending: pendingHere };
       }
 
       /* ---------------- Posting ---------------- */
@@ -687,7 +687,7 @@
           showMsg(msgEl, "warn", "“" + esc(name) + "” is already on this case file. One seat per agent per room!");
           return;
         }
-        if (view.seated.length + view.pending.length >= 2) {
+        if (view.seated.length + view.pending.length >= 3) {
           showMsg(msgEl, "warn", "This room just filled up — pick another case file.");
           return;
         }
@@ -738,8 +738,8 @@
 
       function seatHTML(room, view) {
         var items = "";
-        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Cara<span class="role">Host · Seat 1 of 4</span></span></li>';
-        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Gabe<span class="role">Host · Seat 2 of 4</span></span></li>';
+        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Cara<span class="role">Host · Seat 1 of 5</span></span></li>';
+        items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">Gabe<span class="role">Host · Seat 2 of 5</span></span></li>';
         view.seated.forEach(function (name, i) {
           var confirmKey = room.key + "|" + name;
           var right;
@@ -751,25 +751,25 @@
             right = '<button type="button" class="leave-btn" data-leave="' + esc(room.key) + '" data-name="' + esc(name) + '" aria-label="Leave this room (' + esc(name) + ')">Leave</button>';
           }
           items += '<li class="seat"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">' + esc(name) +
-            '<span class="role">Agent · Seat ' + (i + 3) + ' of 4</span></span>' + right + '</li>';
+            '<span class="role">Agent · Seat ' + (i + 3) + ' of 5</span></span>' + right + '</li>';
         });
         view.pending.forEach(function (p) {
           if (view.seated.some(function (n) { return samePerson(n, p.name); })) return;
-          if (view.seated.length + view.pending.indexOf(p) >= 2 && view.seated.length >= 2) return;
+          if (view.seated.length + view.pending.indexOf(p) >= 3 && view.seated.length >= 3) return;
           items += '<li class="seat pending"><span style="color:var(--brass)">' + lockSVG(true) + '</span><span class="who">' + esc(p.name) +
             '<span class="role">' + (p.failed ? "Not confirmed" : "Claiming…") + '</span></span></li>';
         });
         var filledCount = 2 + view.seated.length +
           view.pending.filter(function (p) { return !view.seated.some(function (n) { return samePerson(n, p.name); }); }).length;
-        for (var i = filledCount; i < 4; i++) {
-          items += '<li class="seat open"><span style="color:var(--ink-soft)">' + lockSVG(false) + '</span><span class="who">Open seat<span class="role">Seat ' + (i + 1) + ' of 4</span></span></li>';
+        for (var i = filledCount; i < 5; i++) {
+          items += '<li class="seat open"><span style="color:var(--ink-soft)">' + lockSVG(false) + '</span><span class="who">Open seat<span class="role">Seat ' + (i + 1) + ' of 5</span></span></li>';
         }
         return items;
       }
 
       function cardHTML(room) {
         var view = displayedJoiners(room.key);
-        var openSeats = Math.max(0, 2 - view.seated.length - view.pending.length);
+        var openSeats = Math.max(0, 3 - view.seated.length - view.pending.length);
         var isFull = openSeats === 0;
         var chips = room.chips.map(function (c) {
           return '<li class="' + chipClass(c) + '">' + esc(c) + "</li>";
@@ -798,7 +798,7 @@
         html += '<ul class="seat-grid">' + seatHTML(room, view) + "</ul>";
         if (view.extras.length) {
           html += '<p class="extras">Also claimed: ' + view.extras.map(esc).join(", ") +
-            " — the room seats 4, so Cara will confirm who's in.</p>";
+            " — the room seats 5, so Cara will confirm who's in.</p>";
         }
         html += "</div>";
 
@@ -809,7 +809,7 @@
         if (!state.loaded && !state.loadError) {
           html += '<p class="full-note">Checking the roster — the claim form unlocks in a moment…</p>';
         } else if (isFull) {
-          html += '<p class="full-note">This case is closed — both open seats are taken. If a seat frees up, it will reopen here.</p>';
+          html += '<p class="full-note">This case is closed — all three open seats are taken. If a seat frees up, it will reopen here.</p>';
         } else {
           var val = cardInputs[room.key] != null ? cardInputs[room.key] : myName;
           html += '<form class="claim" data-claim="' + room.key + '">' +
